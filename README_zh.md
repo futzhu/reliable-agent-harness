@@ -23,6 +23,15 @@ Live 模式需要额外的授权数据库、视觉工具、Evidence Gate 和模�
 - `verification.py`：独立的确定性证据检查与风险路由信号。
 - `client.py`：可选的 Qwen/OpenAI-compatible 客户端封装。
 
+架构图见 [docs/architecture.md](docs/architecture.md)，面试学习指南见 [docs/interview_guide.md](docs/interview_guide.md)。可运行合成 Benchmark：
+
+```bash
+python benchmarks/benchmark_dag.py --tasks 4 --delay-ms 10 --parallelism 2 --repeats 2
+python benchmarks/benchmark_masking.py --tool-messages 8 --payload-chars 2000 --repeats 2
+```
+
+Benchmark 不调用外部模型、不访问真实业务数据库，只测受控调度和字符级压缩；公开 Demo 也不代表真实模型推理。
+
 ## 实验限制
 
 原项目报告了 30 案 Observation Masking 累计 Token 降低 65.5%、端到端时延降低 47.9%，以及受控 DAG Benchmark 2.02x 加速；5 案开发集 Full Reflection 的 Supported 比例为 90.38%→97.10%。这些指标来自不同协议，不能合并为同一最终生产系统收益。Masking 的 Unverifiable 上升、Reflection 成本增加、Risk-Aware/Dual-Risk 负向结果、缺少独立泛化和人工校准均必须保留。

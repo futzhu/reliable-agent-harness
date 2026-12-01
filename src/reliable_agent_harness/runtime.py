@@ -11,6 +11,7 @@ import json
 import os
 import sqlite3
 import time
+import uuid
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
@@ -53,6 +54,16 @@ class RuntimeConfig:
     observation_masking: bool=True
     evidence_read_enabled: bool=False
     adaptive_tool_planning: bool=False
+
+    def __post_init__(self):
+        if type(self.max_parallel) is not int:
+            raise TypeError("max_parallel must be a positive integer")
+        if type(self.max_steps) is not int:
+            raise TypeError("max_steps must be a positive integer")
+        if self.max_parallel < 1:
+            raise ValueError("max_parallel must be at least 1")
+        if self.max_steps < 1:
+            raise ValueError("max_steps must be at least 1")
 
 class Runtime:
     def __init__(self, registry: ToolRegistry, config: RuntimeConfig):
@@ -134,8 +145,10 @@ class Runtime:
             for k in ready: deps.pop(k)
             for v in deps.values(): v.difference_update(ready)
         return out
-    async def execute_dag(self,tasks):
+    async def execute_dag(self,tasks,run_id=None):
         self.topological_order(tasks); done={}; pending=set(tasks)
+        run_id = run_id or uuid.uuid4().hex
+        sem=asyncio.Semaphore(self.config.max_parallel)
         while pending:
             ready=[n for n in sorted(pending) if all(d in done for d in tasks[n].get('depends_on',[]))]
             if not ready: raise ValueError('dependency cycle')
@@ -145,9 +158,18 @@ class Runtime:
                 blocked=[d for d in deps if isinstance(done[d],Exception)]
                 if blocked: done[name]=RuntimeError(f'dependency failed: {blocked}'); self.emit('dag_skip',task=name,blocked=blocked)
                 else: runnable.append(name)
+            write_tools = [tasks[name].get('tool', name) for name in runnable]
+            if any(not self.registry.get(tool).read_only for tool in write_tools):
+                duplicates = {tool for tool in write_tools if write_tools.count(tool) > 1 and not self.registry.get(tool).read_only}
+                if duplicates:
+                    raise ValueError(f"duplicate parallel write tool: {sorted(duplicates)}")
             async def run_one(name):
-                try: return name,await self.execute_tool(name,tasks[name].get('args',{}))
-                except Exception as exc: self.emit('dag_failure',task=name,error=type(exc).__name__); return name,exc
+                async with sem:
+                    tool_name = tasks[name].get('tool', name)
+                    args = tasks[name].get('args', {})
+                    identity = hashlib.sha256(json.dumps([tool_name, args], sort_keys=True, default=str).encode()).hexdigest()
+                    try: return name,await self.execute_tool(tool_name, args, idempotency_key=f"dag:{run_id}:{name}:{identity}")
+                    except Exception as exc: self.emit('dag_failure',task=name,error=type(exc).__name__); return name,exc
             if runnable:
                 for name,result in await asyncio.gather(*(run_one(n) for n in runnable)): done[name]=result
         return done
