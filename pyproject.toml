@@ -1,10 +1,12 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "reliable-agent-harness"
 version = "0.1.0"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 description = "A lightweight harness for tool-calling agents, context management, evidence checks, and reproducible evaluation."
 readme = "README.md"
 requires-python = ">=3.11"

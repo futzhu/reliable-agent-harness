@@ -61,6 +61,10 @@ The original private project reported the following, with separate protocols and
 
 These are not a single combined production result. The original evaluation also recorded higher Unverifiable rates for masking, Reflection cost, negative Risk-Aware/Dual-Risk results, no proven overall live-business Runtime speed-up, incomplete independent generalization, and pending human calibration. See [docs/experiments.md](docs/experiments.md).
 
+## License
+
+This project is licensed under the [Apache License 2.0](LICENSE). Commercial use, modification, and redistribution are permitted subject to the license conditions, notices, and attribution requirements.
+
 ## Scope and license
 
-This release excludes real videos, private databases, checkpoints, keys, model weights, raw sensitive traces, and team-owned materials whose redistribution rights were not verified. License and ownership review remain required before public release; see [LICENSE_PENDING.md](LICENSE_PENDING.md).
+This release excludes real videos, private databases, checkpoints, keys, model weights, raw sensitive traces, and other non-distributable materials. The included source is distributed under the Apache License 2.0; live business integrations remain subject to their separate data and service access requirements.

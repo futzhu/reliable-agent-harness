@@ -27,4 +27,8 @@ Live 模式需要额外的授权数据库、视觉工具、Evidence Gate 和模�
 
 原项目报告了 30 案 Observation Masking 累计 Token 降低 65.5%、端到端时延降低 47.9%，以及受控 DAG Benchmark 2.02x 加速；5 案开发集 Full Reflection 的 Supported 比例为 90.38%→97.10%。这些指标来自不同协议，不能合并为同一最终生产系统收益。Masking 的 Unverifiable 上升、Reflection 成本增加、Risk-Aware/Dual-Risk 负向结果、缺少独立泛化和人工校准均必须保留。
 
-完整说明见 `docs/experiments.md`。许可证和代码权属仍需确认，见 `LICENSE_PENDING.md`。
+完整说明见 `docs/experiments.md`。代码权属已获得公开发布授权。
+
+## 许可证
+
+本项目采用 [Apache License 2.0](LICENSE)。在遵守许可证条款、声明和归属要求的前提下，允许商业使用、修改和再分发。
