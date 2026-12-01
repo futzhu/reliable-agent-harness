@@ -99,25 +99,35 @@ def test_independent_parallel_limit_and_write_rejection(tmp_path):
 def test_dag_order_limit_and_failure_propagation(tmp_path):
     active = 0
     peak = 0
-    order = []
+    started = []
+    finished = []
 
     async def task(value):
         nonlocal active, peak
         active += 1
         peak = max(peak, active)
-        order.append(value)
-        await asyncio.sleep(0.01)
-        active -= 1
-        return {"value": value}
+        started.append(value)
+        try:
+            await asyncio.sleep(0.02)
+            return {"value": value}
+        finally:
+            finished.append(value)
+            active -= 1
 
     registry, runtime = make_runtime(tmp_path, max_parallel=2)
     registry.register(ToolSpec(name="task", callable=task, args_model=Args, read_only=True))
     result = asyncio.run(runtime.execute_dag({
         "a": {"tool": "task", "args": {"value": 1}},
         "b": {"tool": "task", "args": {"value": 2}},
+        "d": {"tool": "task", "args": {"value": 4}},
+        "e": {"tool": "task", "args": {"value": 5}},
+        "f": {"tool": "task", "args": {"value": 6}},
         "c": {"tool": "task", "args": {"value": 3}, "depends_on": ["a"]},
     }))
-    assert peak <= 2 and order.index(1) < order.index(3) and result["c"]["value"] == 3
+    assert peak <= 2
+    assert peak == 2
+    assert finished.index(1) < started.index(3)
+    assert {result[name]["value"] for name in result} == {1, 2, 3, 4, 5, 6}
 
     with pytest.raises(ValueError, match="unknown dependency"):
         asyncio.run(runtime.execute_dag({"a": {"depends_on": ["missing"]}}))
