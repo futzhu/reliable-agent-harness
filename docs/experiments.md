@@ -16,3 +16,7 @@ Masking increased Unverifiable claims in the reported protocol. Reflection added
 ## Provenance
 
 The private source report and raw results remain in the original project. Before public release, a rights holder should verify the mapping from every number to its raw artifact and approve redistribution of this summary.
+
+## Reproduction boundary
+
+The public commands reproduce only the synthetic offline demo and benchmarks. They do not reproduce the private traffic-accident runs because the required videos, databases, visual artifacts, model access, and raw traces are intentionally excluded.

@@ -13,6 +13,8 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install -e '.[dev]'
-      - run: ruff check src/reliable_agent_harness/runtime.py src/reliable_agent_harness/verification.py src/reliable_agent_harness/schemas.py src/reliable_agent_harness/status_protocol.py tests examples
+      - run: ruff check src/reliable_agent_harness/runtime.py src/reliable_agent_harness/verification.py src/reliable_agent_harness/schemas.py src/reliable_agent_harness/status_protocol.py tests examples benchmarks
       - run: pytest -q
       - run: python examples/offline_demo.py
+      - run: python benchmarks/benchmark_dag.py --tasks 2 --delay-ms 5 --parallelism 2 --repeats 1
+      - run: python benchmarks/benchmark_masking.py --tool-messages 4 --payload-chars 500 --repeats 1

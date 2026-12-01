@@ -46,6 +46,15 @@ LLM adapter (optional) -> tool registry -> runtime state machine
 
 See [docs/architecture.md](docs/architecture.md), [docs/source_map.md](docs/source_map.md), and [docs/experiments.md](docs/experiments.md).
 
+For interview-oriented source walkthroughs, see [docs/interview_guide.md](docs/interview_guide.md). Synthetic benchmarks are available at `benchmarks/benchmark_dag.py` and `benchmarks/benchmark_masking.py`.
+
+```bash
+python benchmarks/benchmark_dag.py --tasks 4 --delay-ms 10 --parallelism 2 --repeats 2
+python benchmarks/benchmark_masking.py --tool-messages 8 --payload-chars 2000 --repeats 2
+```
+
+The benchmarks use synthetic tools and measure scheduling or character reduction only. They do not call an external model or access private business data. The public demo is a replay-style synthetic example; live Qwen, video, database, and Evidence Gate integrations remain external dependencies.
+
 ## Reported experiments
 
 The original private project reported the following, with separate protocols and limitations:
