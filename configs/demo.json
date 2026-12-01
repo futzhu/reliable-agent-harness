@@ -1,0 +1,6 @@
+{
+  "mode": "offline_replay_demo",
+  "model_calls": false,
+  "evidence_source": "synthetic_demo",
+  "observation_masking": true
+}
